@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Base Cotações — JSA Madeiras</title>
+<style>
+:root{--dark:#1C2530;--dm:#252F3D;--ds:#2E3A4A;--mid:#5A7490;--light:#9BB4CC;--grain:#F2F4F6;--gm:#D5DCE4;--ink:#111827;--acc:#3A7CBD;--acl:#B8D4EE;--ok:#0a7a2f;--okb:#D1FAE5;--pe:#B45309;--peb:#FEF3C7}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Georgia,serif;background:var(--grain);color:var(--ink)}
+header{background:var(--dark);padding:16px 20px;border-bottom:4px solid var(--acc)}
+header h1{font-size:17px;color:#fff;font-weight:bold}
+header p{font-size:10px;color:var(--light);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+
+/* RESPOSTA PANEL */
+.resp-panel{background:var(--dark);padding:16px}
+.sec{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--acl);margin:0 0 8px;border-bottom:1px solid var(--ds);padding-bottom:5px}
+.fld label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--light);display:block;margin-bottom:4px}
+.fld textarea{width:100%;padding:10px 12px;background:var(--dm);border:1px solid var(--ds);border-radius:6px;color:#fff;font-family:Georgia,serif;font-size:14px;resize:vertical;min-height:120px}
+.fld textarea::placeholder{color:var(--light);opacity:.5}
+.fld{margin-bottom:10px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.fld input{width:100%;padding:10px 12px;background:var(--dm);border:1px solid var(--ds);border-radius:6px;color:#fff;font-family:Georgia,serif;font-size:14px}
+.fld input::placeholder{color:var(--light);opacity:.5}
+.bmain{width:100%;padding:13px;background:var(--acc);color:#fff;border:none;border-radius:6px;font-family:Georgia,serif;font-size:15px;cursor:pointer;margin-top:4px}
+.msg{color:var(--acl);font-size:12px;margin-top:8px;min-height:16px;font-style:italic}
+
+/* BASE */
+.base-panel{padding:16px;background:var(--grain)}
+.frow{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.frow input,.frow select{flex:1;min-width:90px;padding:10px 12px;background:#fff;border:1px solid var(--gm);border-radius:6px;font-family:Georgia,serif;font-size:13px;color:var(--ink)}
+.frow button{padding:10px 14px;background:var(--dark);color:#fff;border:none;border-radius:6px;font-size:13px;cursor:pointer}
+.srow{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;background:#fff;border:1px solid var(--gm);border-radius:6px;padding:10px;text-align:center}
+.sn{font-size:18px;font-weight:bold;color:var(--dark)}
+.sl{font-size:9px;color:var(--mid);text-transform:uppercase;letter-spacing:.08em}
+.mbar{font-size:12px;color:var(--mid);font-style:italic;min-height:14px;margin-bottom:8px}
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;font-size:12px}
+thead tr{background:var(--dark);color:#fff}
+th{padding:10px;text-align:left;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:normal;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--gm);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.pok{font-weight:bold;color:var(--ok)}
+.pnd{color:#aaa;font-style:italic}
+.bresp{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:bold;background:var(--okb);color:var(--ok)}
+.bpend{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:bold;background:var(--peb);color:var(--pe)}
+.bdx{padding:5px 10px;background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;border-radius:4px;font-size:11px;font-family:Georgia,serif;cursor:pointer}
+.bdy{padding:5px 10px;background:#DC2626;color:#fff;border:none;border-radius:4px;font-size:11px;font-family:Georgia,serif;cursor:pointer;margin-right:3px}
+.bdn{padding:5px 10px;background:#EEF3FA;color:#4A6FA5;border:1px solid #D0DCF0;border-radius:4px;font-size:11px;font-family:Georgia,serif;cursor:pointer}
+.divider{height:1px;background:var(--ds);margin:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>JSA – Madeiras, Lda.</h1>
+  <p>Base de Cotações — Fornecedores</p>
+</header>
+
+<!-- RESPOSTA -->
+<div class="resp-panel">
+  <div class="sec">Registar Resposta</div>
+  <div class="r2">
+    <div class="fld"><label>Fornecedor</label><input type="text" id="rforn" placeholder="Ex: Portopal"></div>
+    <div class="fld"><label>Data</label><input type="date" id="rdata"></div>
+  </div>
+  <div class="fld">
+    <label>Cola aqui a resposta do fornecedor</label>
+    <textarea id="rresp" placeholder="Cola o texto da resposta — WhatsApp, email, etc."></textarea>
+  </div>
+  <button class="bmain" onclick="doResp()">✓ Extrair preços e guardar na base</button>
+  <div class="msg" id="mresp"></div>
+</div>
+
+<div class="divider"></div>
+
+<!-- BASE -->
+<div class="base-panel">
+  <div class="frow">
+    <input type="text" id="fa" placeholder="Artigo...">
+    <input type="text" id="ff" placeholder="Fornecedor...">
+    <select id="fe">
+      <option value="">Todos</option>
+      <option value="respondido">✓ Com preço</option>
+      <option value="pendente">— Sem preço</option>
+    </select>
+    <button onclick="filtrar()">🔍</button>
+    <button onclick="limpar()" style="background:var(--mid)">✕</button>
+  </div>
+  <div class="srow">
+    <div class="stat"><div class="sn" id="s1">0</div><div class="sl">Linhas</div></div>
+    <div class="stat"><div class="sn" id="s2">0</div><div class="sl">Com preço</div></div>
+    <div class="stat"><div class="sn" id="s3">0</div><div class="sl">Sem preço</div></div>
+    <div class="stat"><div class="sn" id="s4">0</div><div class="sl">Fornecedores</div></div>
+  </div>
+  <div class="mbar" id="mbase"></div>
+  <div class="twrap">
+    <table>
+      <thead><tr><th>Data</th><th>Fornecedor</th><th>Artigo</th><th>Qtd</th><th>Preço</th><th>Estado</th><th></th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+var DBK = 'jsa_db_v2';
+var CR = [];
+
+function G(id){ return document.getElementById(id); }
+function V(id){ return G(id) ? G(id).value || '' : ''; }
+function pad(n){ return String(n).padStart(2,'0'); }
+function esc(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function nowD(){ return new Date().toLocaleDateString('pt-PT'); }
+function setMsg(id,t,ms){ var e=G(id); if(!e)return; e.textContent=t; if(ms)setTimeout(function(){e.textContent='';},ms); }
+function lDB(){ try{ return JSON.parse(localStorage.getItem(DBK)||'[]'); }catch(e){ return []; } }
+function sDB(d){ localStorage.setItem(DBK, JSON.stringify(d)); }
+
+// Set today's date
+G('rdata').value = new Date().toISOString().slice(0,10);
+
+// PRICE EXTRACTION
+function exPrecos(resp, artigos) {
+  var lines = resp.split('\n');
+  var results = [];
+
+  // Find any price anywhere in response (fallback)
+  var anyPrice = '';
+  for(var li=0; li<lines.length; li++){
+    var pm0 = lines[li].match(/(\d+[.,]\d+)/);
+    if(pm0){ anyPrice = pm0[1].replace('.',',') + ' €/un'; break; }
+  }
+
+  for(var ai=0; ai<artigos.length; ai++){
+    var art = artigos[ai];
+    var preco = '';
+    var dm2 = art.desc.match(/(\d+x\d+x\d+mm)/i);
+    var dimk = dm2 ? dm2[1].toLowerCase() : '';
+    var dm1 = art.desc.match(/(\d+)x\d+x\d+mm/i);
+    var esp = dm1 ? dm1[1] : '';
+
+    for(var li2=0; li2<lines.length; li2++){
+      var line = lines[li2];
+      var lineLow = line.toLowerCase();
+
+      // Match by full dimension
+      if(dimk && lineLow.indexOf(dimk) >= 0){
+        var pm = line.match(/[.]{2,}\s*(\d+[.,]\d+)\s*$|:\s*(\d+[.,]\d+)\s*$|(\d+[.,]\d+)\s*€/);
+        if(pm){
+          var v = pm[1]||pm[2]||pm[3];
+          preco = v.replace('.',',') + ' €/m²'; break;
+        }
+      }
+
+      // Match by thickness e.g. "08.... 5,25" or "10...6.13"
+      if(esp && !preco){
+        var re = new RegExp('\\b0*' + parseInt(esp,10) + '\\b[^\\d]{0,15}(\\d+[.,]\\d+)');
+        var m3 = line.match(re);
+        if(m3){ preco = m3[1].replace('.',',') + ' €/m²'; break; }
+      }
+    }
+
+    // Fallback: single article
+    if(!preco && artigos.length === 1 && anyPrice) preco = anyPrice;
+
+    results.push({ desc: art.desc, qtd: art.qtd, preco: preco });
+  }
+  return results;
+}
+
+// Parse free-text response to extract articles and prices
+function parseResp(resp) {
+  var lines = resp.split('\n');
+  var artigos = [];
+
+  for(var i=0; i<lines.length; i++){
+    var line = lines[i].trim();
+    if(!line) continue;
+
+    // Pattern 1: lines with ▸
+    if(line.indexOf('▸') >= 0){
+      var qtdM = line.match(/▸\s*([^\-–]+?)\s*[-–]\s*/);
+      var qtd = qtdM ? qtdM[1].trim() : '';
+      var descM = line.match(/▸[^\-–]*[-–]\s*(.+?)(?:[.]{2,}|[-–]\s*[\d]|$)/);
+      var desc = descM ? descM[1].trim() : '';
+      var priceM = line.match(/[-–]\s*(\d+[.,]\d+)\s*$|[.]{2,}\s*(\d+[.,]\d+)\s*$|:\s*(\d+[.,]\d+)\s*$/);
+      var preco = '';
+      if(priceM){ var v=priceM[1]||priceM[2]||priceM[3]; preco=v.replace('.',',')+' €/m²'; }
+      if(desc) artigos.push({ desc:desc, qtd:qtd, preco:preco });
+
+    // Pattern 2: lines with dimension NxNxNmm (no ▸)
+    } else if(line.match(/(\d+x\d+x\d+mm)/i)){
+      var priceM2 = line.match(/[-–]\s*(\d+[.,]\d+)\s*$|[.]{2,}\s*(\d+[.,]\d+)\s*$|:\s*(\d+[.,]\d+)\s*$/);
+      var preco2 = '';
+      var desc2 = line;
+      if(priceM2){
+        var v2 = priceM2[1]||priceM2[2]||priceM2[3];
+        preco2 = v2.replace('.',',')+' €/m²';
+        desc2 = line.slice(0, priceM2.index).trim().replace(/[-–.:]+$/, '').trim();
+      }
+      if(desc2) artigos.push({ desc:desc2, qtd:'', preco:preco2 });
+    }
+  }
+  return artigos;
+}
+
+function doResp(){
+  var forn = V('rforn').trim();
+  var resp = V('rresp').trim();
+  var dataVal = V('rdata');
+  var dataStr = dataVal ? (function(d){var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0];})(dataVal) : nowD();
+
+  if(!forn){ setMsg('mresp','Preencha o fornecedor.',3000); return; }
+  if(!resp){ setMsg('mresp','Cole a resposta do fornecedor.',3000); return; }
+
+  var artigos = parseResp(resp);
+
+  // If no ▸ lines found, treat as single-price response
+  if(!artigos.length){
+    var anyP = resp.match(/(\d+[.,]\d+)/);
+    if(anyP){
+      setMsg('mresp','Resposta sem artigos identificados. Use o formato com ▸.',4000);
+      return;
+    }
+    setMsg('mresp','Não encontrei artigos nem preços na resposta.',3000);
+    return;
+  }
+
+  var db = lDB();
+  var added = 0;
+  for(var i=0; i<artigos.length; i++){
+    var art = artigos[i];
+    db.unshift({
+      id: 'r'+Date.now()+'_'+i,
+      data: dataStr,
+      for: forn,
+      desc: art.desc,
+      qtd: art.qtd,
+      status: art.preco ? 'respondido' : 'pendente',
+      preco: art.preco,
+      resposta: resp
+    });
+    added++;
+  }
+  sDB(db);
+  G('rresp').value = '';
+  setMsg('mresp', '✓ ' + added + ' linha(s) guardadas na base!', 4000);
+  drawBase(lDB());
+}
+
+// BASE TABLE
+function drawBase(rows){
+  var all = lDB();
+  var com=0, sem=0, fs={};
+  for(var i=0;i<all.length;i++){
+    if(all[i].status==='respondido') com++; else sem++;
+    fs[all[i].for] = 1;
+  }
+  G('s1').textContent = all.length;
+  G('s2').textContent = com;
+  G('s3').textContent = sem;
+  G('s4').textContent = Object.keys(fs).length;
+  CR = rows;
+  var tb = G('tb'); tb.innerHTML = '';
+  if(!rows.length){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td colspan="7" style="text-align:center;padding:30px;color:#aaa;font-style:italic">Sem registos.</td>';
+    tb.appendChild(tr); return;
+  }
+  for(var ri=0; ri<rows.length; ri++){
+    var r = rows[ri];
+    var tr2 = document.createElement('tr');
+    var pH = r.preco ? '<span class="pok">'+esc(r.preco)+'</span>' : '<span class="pnd">—</span>';
+    var bH = r.status==='respondido' ? '<span class="bresp">✓</span>' : '<span class="bpend">⏳</span>';
+    tr2.innerHTML = '<td style="white-space:nowrap;font-size:11px">'+esc(r.data)+'</td>'
+      +'<td style="font-weight:bold;white-space:nowrap">'+esc(r.for)+'</td>'
+      +'<td style="font-size:11px;max-width:160px;line-height:1.4">'+esc(r.desc)+'</td>'
+      +'<td style="font-size:11px;white-space:nowrap">'+esc(r.qtd||'')+'</td>'
+      +'<td>'+pH+'</td><td>'+bH+'</td>'
+      +'<td id="dtd_'+ri+'"><button class="bdx" onclick="askDel('+ri+')">✕</button></td>';
+    tb.appendChild(tr2);
+  }
+}
+
+function askDel(idx){
+  var td = G('dtd_'+idx); if(!td) return;
+  td.innerHTML = '<button class="bdy" onclick="doDel('+idx+')">✓</button><button class="bdn" onclick="cancelDel('+idx+')">✗</button>';
+}
+function doDel(idx){
+  var r = CR[idx]; if(!r) return;
+  var db = lDB(), nb = [];
+  for(var i=0;i<db.length;i++){ if(db[i].id!==r.id) nb.push(db[i]); }
+  sDB(nb); drawBase(nb);
+}
+function cancelDel(idx){
+  var td = G('dtd_'+idx); if(!td) return;
+  td.innerHTML = '<button class="bdx" onclick="askDel('+idx+')">✕</button>';
+}
+
+function filtrar(){
+  var fa=V('fa').toLowerCase(), ff=V('ff').toLowerCase(), fe=V('fe');
+  var all=lDB(), res=[];
+  for(var i=0;i<all.length;i++){
+    var r=all[i];
+    if(fa && r.desc.toLowerCase().indexOf(fa)<0) continue;
+    if(ff && r.for.toLowerCase().indexOf(ff)<0) continue;
+    if(fe && r.status!==fe) continue;
+    res.push(r);
+  }
+  drawBase(res);
+  setMsg('mbase', res.length!==all.length ? res.length+' resultado(s)' : '');
+}
+
+function limpar(){
+  G('fa').value=''; G('ff').value=''; G('fe').value='';
+  drawBase(lDB()); setMsg('mbase','');
+}
+
+// Init existing data
+(function(){
+  var db = lDB();
+  // Pre-load existing prices if DB is empty
+  if(!db.length){
+    db = [
+      {id:'r_sersilport_1',data:'27/06/2026',for:'Sersilport',desc:'Porta Lisa P/Lacar Mdf Std 5mm 2600x1150x45mm Orlas Reforçadas 1/2 Fio',qtd:'1un',status:'respondido',preco:'105,00 €/un',resposta:'105€'},
+      {id:'r_maciel_1',data:'27/06/2026',for:'Maciel & Maciel',desc:'Porta Lisa P/Lacar Mdf Std 5mm 2600x1150x45mm Orlas Reforçadas 1/2 Fio',qtd:'1un',status:'respondido',preco:'95,00 €/un',resposta:'95€'},
+      {id:'r_portopal_4',data:'25/06/2026',for:'Portopal',desc:'Fimapan Decor STD G1 12G Lino Cancún Textil 19x2850x2100mm',qtd:'24un (143,640 m²)',status:'respondido',preco:'6,64 €/m²',resposta:''},
+      {id:'r_portopal_3',data:'25/06/2026',for:'Portopal',desc:'Fimapan Decor STD G1 12G Lino Cancún Textil 16x2850x2100mm',qtd:'28un (167,580 m²)',status:'respondido',preco:'5,88 €/m²',resposta:''},
+      {id:'r_portopal_2',data:'25/06/2026',for:'Portopal',desc:'Fimapan Decor STD G1 12G Lino Cancún Textil 10x2850x2100mm',qtd:'30un (179,550 m²)',status:'respondido',preco:'5,37 €/m²',resposta:''},
+      {id:'r_portopal_1',data:'25/06/2026',for:'Portopal',desc:'Fimapan Decor STD G1 12G Lino Cancún Textil 08x2850x2100mm',qtd:'30un (179,550 m²)',status:'respondido',preco:'5,25 €/m²',resposta:''}
+    ];
+    sDB(db);
+  }
+})();
+
+drawBase(lDB());
+
+</script>
+</body>
+</html>
